@@ -1,22 +1,26 @@
 import json
-import random
 
 from bs4 import BeautifulSoup
 import requests
 
-def fetch_quote():
+def fetch_quotes():
     '''
     Fetches quotes and authors from https://quotes.toscrape.com/
     '''
-    # Fetch a random page between 1 to 10
-    page = random.randrange(1, 11)
-    url = f"https://quotes.toscrape.com/page/{page}/adasdfasd"
-    r = requests.get(url)
-    r.raise_for_status()
-    soup = BeautifulSoup(r.text, 'html.parser')
-    data = soup.find_all(class_='quote')
-    print("Loading the website...")
-    results = extract_quote_and_author(data) # List of dictionaries containing authors and quotes
+    # Keep fetching until there are no longer quotes to fetch
+    page = 1
+    results = []
+    while True:
+        url = f"https://quotes.toscrape.com/page/{page}"
+        r = requests.get(url)
+        r.raise_for_status()
+        soup = BeautifulSoup(r.text, 'html.parser')
+        data = soup.find_all(class_='quote')
+        if not data:
+            break
+        print(f"Loading page {page}...")
+        results.extend(extract_quote_and_author(data)) # List of dictionaries containing authors and quotes
+        page += 1
     return results
 
 def extract_quote_and_author(items):
@@ -51,7 +55,7 @@ def write_to_json(list):
 
 
 def main():
-    quotes_and_authors = fetch_quote()
+    quotes_and_authors = fetch_quotes()
     write_to_json(quotes_and_authors)
 
 if __name__ == "__main__":
